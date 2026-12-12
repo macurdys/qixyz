@@ -858,6 +858,31 @@
             height: 1px;
             background: var(--quai-white);
         }
+        /* ===== INTRO VIDEO MODAL ===== */
+        .intro-modal {
+            position: fixed; inset: 0; z-index: 10000;
+            display: none; align-items: center; justify-content: center;
+            background: rgba(6, 8, 13, 0.92);
+            backdrop-filter: blur(6px);
+            padding: 4vh 4vw;
+        }
+        .intro-modal.open { display: flex; }
+        .intro-modal-inner {
+            position: relative; width: min(1200px, 100%);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.18);
+            background: #000;
+        }
+        .intro-modal video {
+            display: block; width: 100%; height: auto; max-height: 84vh; background: #000;
+        }
+        .intro-modal-close {
+            position: absolute; top: -44px; right: 0;
+            background: transparent; border: 1px solid rgba(0, 240, 255, 0.5);
+            color: var(--qi-cyan); font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem; letter-spacing: 0.1em; padding: 6px 14px; cursor: pointer;
+        }
+        .intro-modal-close:hover { background: rgba(0, 240, 255, 0.1); }
     </style>
 </head>
 <body>
@@ -880,7 +905,7 @@
         <p class="hero-tagline">Frontier economics for frontier intelligence.</p>
         <div class="hero-ctas">
             <button type="button" class="btn btn-primary" id="qiBtn" aria-expanded="false" aria-controls="essayPanel">What Is Qi?</button>
-            <a href="Qi-One-Joule-Silent.mp4" class="btn btn-ghost" id="introBtn" target="_blank" rel="noopener">Watch Intro</a>
+            <button type="button" class="btn btn-ghost" id="introBtn" aria-haspopup="dialog" aria-controls="introModal">Watch Intro</button>
         </div>
     </section>
 
@@ -2707,6 +2732,43 @@
             hr = Math.max(450, Math.min(475, hr));
             if (eHR) eHR.textContent = hr.toFixed(1);
         }, 3000);
+    })();
+    </script>
+
+    <!-- ===== INTRO VIDEO MODAL ===== -->
+    <div class="intro-modal" id="introModal" role="dialog" aria-modal="true" aria-label="Qi intro video">
+        <div class="intro-modal-inner">
+            <button type="button" class="intro-modal-close" id="introClose" aria-label="Close video">CLOSE ✕</button>
+            <video id="introVideo" controls playsinline preload="none" src="Qi-One-Joule-Silent.mp4"></video>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var modal = document.getElementById('introModal');
+        var video = document.getElementById('introVideo');
+        var openBtn = document.getElementById('introBtn');
+        var closeBtn = document.getElementById('introClose');
+        if (!modal || !video || !openBtn) return;
+        function openIntro() {
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            video.currentTime = 0;
+            var p = video.play(); if (p && p.catch) p.catch(function () {});
+            closeBtn.focus();
+        }
+        function closeIntro() {
+            video.pause();
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+            openBtn.focus();
+        }
+        openBtn.addEventListener('click', openIntro);
+        closeBtn.addEventListener('click', closeIntro);
+        modal.addEventListener('click', function (e) { if (e.target === modal) closeIntro(); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal.classList.contains('open')) closeIntro();
+        });
+        video.addEventListener('ended', closeIntro);
     })();
     </script>
 
